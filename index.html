@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnshuRajhans | VitUniverse</title>
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Matte Dark Theme (Default) */
+            --bg-color: #121212;
+            --text-color: #eaeaea;
+            --btn-bg: #1c1c1c;
+            --btn-border: #eaeaea;
+            --btn-shadow: #eaeaea;
+            --btn-text: #eaeaea;
+            --overlay-start: rgba(18, 18, 18, 0);
+            --overlay-end: rgba(18, 18, 18, 1);
+            --modal-bg: #1a1a1a;
+            --modal-text: #eaeaea;
+            --toggle-bg: rgba(255, 255, 255, 0.15);
+            --toggle-color: #ffffff;
+            
+            --font-body: 'Outfit', sans-serif;
+            --font-display: 'Rubik Mono One', sans-serif;
+        }
+
+        body.light-theme {
+            /* Matte Light Theme */
+            --bg-color: #f5f5f5;
+            --text-color: #1a1a1a;
+            --btn-bg: #ffffff;
+            --btn-border: #1a1a1a;
+            --btn-shadow: #1a1a1a;
+            --btn-text: #1a1a1a;
+            --overlay-start: rgba(245, 245, 245, 0);
+            --overlay-end: rgba(245, 245, 245, 1);
+            --modal-bg: #ffffff;
+            --modal-text: #1a1a1a;
+            --toggle-bg: rgba(0, 0, 0, 0.08);
+            --toggle-color: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Container styling matching mobile screen layout */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        /* Top 16:9 media header */
+        .media-header {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            transform-origin: top center;
+        }
+
+        .media-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Smooth gradient overlay to transition the image into the solid background */
+        .media-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, 
+                var(--overlay-start) 40%, 
+                rgba(18, 18, 18, 0.3) 70%, 
+                var(--overlay-end) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Floating Theme Switcher Button */
+        .theme-toggle-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--toggle-bg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            color: var(--toggle-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Hide the inactive state icons */
+        .theme-toggle-btn .sun-icon,
+        body.light-theme .theme-toggle-btn .moon-icon {
+            display: none;
+        }
+
+        /* Show the active state icons */
+        body.light-theme .theme-toggle-btn .sun-icon,
+        .theme-toggle-btn .moon-icon {
+            display: block;
+        }
+
+        /* Profile details */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 24px;
+            margin-top: -15px; /* Slight overlap into the header area */
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: -1.5px;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .profile-bio {
+            font-size: 1.05rem;
+            color: var(--text-color);
+            font-weight: 500;
+            line-height: 1.4;
+            max-width: 85%;
+            margin-bottom: 12px;
+        }
+
+        /* Verified Badge */
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #00c3ff;
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 2px solid var(--btn-border);
+            box-shadow: 0 3px 0 var(--btn-border);
+            margin-bottom: 24px;
+        }
+
+        .verified-badge svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Links List */
+        .links-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 0 16px;
+            margin-bottom: 32px;
+        }
+
+        /* Neo-brutalist buttons */
+        .link-btn {
+            display: grid;
+            grid-template-columns: 44px 1fr 44px;
+            align-items: center;
+            background-color: var(--btn-bg);
+            border: 3px solid var(--btn-border);
+            border-radius: 100px;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: var(--btn-text);
+            box-shadow: 0 6px 0 var(--btn-shadow);
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center;
+            cursor: pointer;
+        }
+
+        .link-btn:hover, .link-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 var(--btn-shadow);
+        }
+
+        .thumbnail-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--btn-border);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f7f7f7;
+        }
+
+        .thumbnail-circle svg {
+            width: 22px;
+            height: 22px;
+            fill: #111111;
+        }
+
+        .link-title {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .action-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-dots svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Join VitUniverse bottom button */
+        .bottom-cta-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 32px;
+            padding: 0 16px;
+        }
+
+        .bottom-cta-btn {
+            display: inline-block;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 3px solid var(--btn-border);
+            box-shadow: 0 5px 0 var(--btn-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bottom-cta-btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--btn-shadow);
+        }
+
+        /* Footer links */
+        .footer-nav {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            line-height: 1.8;
+            padding: 0 20px;
+        }
+
+        .footer-nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin: 0 4px;
+        }
+
+        .footer-nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sweet Custom Pop-up Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background-color: var(--modal-bg);
+            color: var(--modal-text);
+            border: 3px solid var(--btn-border);
+            border-radius: 20px;
+            padding: 24px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 8px 0 var(--btn-shadow);
+            transform: scale(0.85);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .modal-desc {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .modal-btn {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: 2px solid var(--btn-border);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--btn-shadow);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .modal-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--btn-shadow);
+        }
+
+        /* Scroll-Driven Animations (SDA) */
+        @supports (animation-timeline: scroll()) {
+            .media-header {
+                animation: shrink-media linear forwards;
+                animation-timeline: scroll(root);
+                animation-range: 0 200px;
+            }
+
+            @keyframes shrink-media {
+                to {
+                    transform: scale(0.94);
+                    opacity: 0.4;
+                    filter: blur(4px);
+                }
+            }
+
+            .link-btn {
+                animation: reveal-cards linear forwards;
+                animation-timeline: view();
+                animation-range: entry 5% cover 25%;
+            }
+
+            @keyframes reveal-cards {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px) scale(0.92);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sweet Pop-up Modal -->
+    <div id="fb-popup" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">Oops!</h3>
+            <p class="modal-desc">No account found</p>
+            <button class="modal-btn" onclick="closeFbPopup()">Okay</button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Header Image Wrapper -->
+        <div class="media-header">
+            <!-- Theme Toggle Button -->
+            <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+                <svg class="moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <img src="bg.jpg" alt="Header Background">
+            <div class="media-overlay"></div>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <h1 class="profile-name">AnshuRajhans</h1>
+            <p class="profile-bio">🌍 Wanderer. Vlogger. Living every adventure. 🎥✨</p>
+            
+            <div class="verified-badge">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+                Verified
+            </div>
+        </div>
+
+        <!-- Links List -->
+        <div class="links-wrapper">
+
+            <!-- Portfolio (Links directly to vitcoore.xyz) -->
+            <a href="https://vitcoore.xyz" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- Portfolio Briefcase Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                </div>
+                <div class="link-title">Portfolio</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+            
+            <!-- Instagram -->
+            <a href="https://instagram.com/AnshuRajhans" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- Instagram Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                </div>
+                <div class="link-title">Instagram</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- YouTube (points to Vitcoore) -->
+            <a href="https://youtube.com/@Vitcoore" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- YouTube Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.517 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.871.507 9.388.507 9.388.507s7.517 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </div>
+                <div class="link-title">Youtube</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- X (Points to Vitcoore) -->
+            <a href="https://x.com/Vitcoore" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- X Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </div>
+                <div class="link-title">X</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- Facebook (Triggers the custom Sweet Pop-up) -->
+            <a href="#" onclick="showFbPopup(event)" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- Facebook Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </div>
+                <div class="link-title">Facebook</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- WhatsApp Channel -->
+            <a href="https://whatsapp.com/channel/0029Vb89dFP0bIdqy8x9aW23" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- WhatsApp Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.705 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                </div>
+                <div class="link-title">WhatsApp Channel</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- Business Enquiry -->
+            <a href="mailto:vitcoore@gmail.com" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- Email Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                </div>
+                <div style="text-align: center;">
+                    <div class="link-title" style="font-size: 0.95rem;">For Business Enquiries</div>
+                    <div style="font-size: 0.72rem; opacity: 0.7; font-weight: 500; margin-top: 2px;">Email • vitcoore@gmail.com</div>
+                </div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+            <!-- Snapchat -->
+            <a href="https://snapchat.com/add/AnshukRajhans" target="_blank" class="link-btn">
+                <div class="thumbnail-circle">
+                    <!-- Snapchat Icon -->
+                    <svg viewBox="0 0 24 24"><path d="M12 0c-3.13 0-5.631 1.954-5.631 4.793 0 .432.062.831.171 1.196-.467.458-.883 1.053-.883 1.637 0 .445.244.755.626.892-.058.461-.17 1.15-.17 1.493 0 1.07.641 1.609 1.42 1.609.284 0 .584-.07.828-.211C9.288 12.87 10.638 14 12 14c1.363 0 2.712-1.13 3.639-2.593.244.141.544.211.828.211.779 0 1.42-.539 1.42-1.609 0-.343-.112-1.032-.17-1.493.382-.137.626-.447.626-.892 0-.584-.416-1.179-.883-1.637.109-.365.171-.764.171-1.196C17.63 1.954 15.13 0 12 0zm0 .677c2.784 0 4.954 1.666 4.954 4.116 0 .436-.068.86-.232 1.258a.338.338 0 0 0 .151.411c.365.228.618.61.618 1.002 0 .155-.038.307-.113.435a.339.339 0 0 0-.083.332c.112.441.231 1.096.231 1.43 0 .61-.318.932-.743.932-.172 0-.356-.051-.519-.144a.338.338 0 0 0-.472.13C15.143 11.536 13.818 13.323 12 13.323c-1.818 0-3.143-1.787-3.791-2.744a.339.339 0 0 0-.472-.131c-.163.093-.347.144-.519.144-.425 0-.743-.322-.743-.932 0-.334.119-.989.231-1.43a.338.338 0 0 0-.083-.332c-.075-.128-.113-.28-.113-.435 0-.392.253-.774.618-1.002a.339.339 0 0 0 .151-.411 4.542 4.542 0 0 1-.232-1.258c0-2.45 2.17-4.116 4.954-4.116z"/></svg>
+                </div>
+                <div class="link-title">Snapchat</div>
+                <div class="action-dots">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- Join VitUniverse🍁 button linking to vitcoore.xyz -->
+        <div class="bottom-cta-container">
+            <a href="https://vitcoore.xyz" target="_blank" class="bottom-cta-btn">
+                Join VitUniverse🍁
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer-nav">
+            <div>
+                <a href="#">Cookie Preferences</a> • 
+                <a href="#">Report</a> • 
+                <a href="#">Privacy</a>
+            </div>
+            <div>
+                <a href="#">Explore</a> • 
+                <a href="#">About this account</a> • 
+                <a href="#">More from VitUniverse</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Theme and Pop-up Logic -->
+    <script>
+        // Check for saved theme preferences; default to dark
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+        }
+
+        // Toggle Theme Function
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('light-theme');
+            
+            if (body.classList.contains('light-theme')) {
+                localStorage.setItem('theme', 'light');
+            } else {
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Pop-up Functions
+        function showFbPopup(event) {
+            event.preventDefault(); // Stop default hyperlink action
+            const modal = document.getElementById('fb-popup');
+            modal.classList.add('active');
+        }
+
+        function closeFbPopup() {
+            const modal = document.getElementById('fb-popup');
+            modal.classList.remove('active');
+        }
+
+        // Close modal when clicking outside of the modal card
+        window.onclick = function(event) {
+            const modal = document.getElementById('fb-popup');
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
+
+</body>
+</html>
